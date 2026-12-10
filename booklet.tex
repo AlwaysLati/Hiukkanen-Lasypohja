@@ -1,0 +1,47 @@
+% booklet.tex -- imposes main.pdf into a printable booklet.
+%
+% Replaces the old `booklet` package (print, 1to1).
+%   1. Compile main.tex      -> main.pdf    (the logical pages)
+%   2. Compile booklet.tex   -> booklet.pdf (print-ready sheets)
+%
+% Sheet: 276.86mm x 391.57mm, two logical pages side by side.
+% Page order for N pages: [N,1] [2,N-1] [N-2,3] [N-3,4] ... (blank pages are
+% added automatically so N becomes a multiple of 4).
+\documentclass{article}
+\usepackage[paperwidth=276.86mm, paperheight=391.57mm, margin=0pt]{geometry}
+\usepackage{pdfpages}
+\usepackage{graphicx}
+
+\newcommand{\songs}{main.pdf}        % output of main.tex
+\newcommand{\cover}{lasy_kansi.pdf}  % cover, drawn over the whole of sheet 1
+
+% Cover position. Same as the old
+%   \includepdf[offset=2.5cm -2.2cm]{lasy_kansi.pdf}
+% as it actually came out under the old booklet setup
+% (that setup moved it by 1in left and 1in up).
+\newdimen\coverx \coverx=-1.4pt   % = 2.5cm - 1in   (+ = right)
+\newdimen\covery \covery=9.91pt   % = 1in - 2.2cm   (+ = up)
+
+\makeatletter
+\pdfximage{\songs}
+\edef\NREAL{\the\pdflastximagepages}                  % pages in main.pdf
+\newcount\NP \NP=\NREAL \advance\NP by 3 \divide\NP by 4 \multiply\NP by 4
+\newcount\sheetk
+\def\pp#1{\ifnum\numexpr#1\relax>\NREAL {}\else \the\numexpr#1\relax\fi}
+\def\pagelist{}
+\sheetk=1
+\@whilenum\sheetk<\numexpr\NP/4+1\relax\do{%
+  \xdef\pagelist{\pagelist\ifnum\sheetk>1,\fi
+    \pp{\NP+2-2*\sheetk},\pp{2*\sheetk-1},%
+    \pp{2*\sheetk},\pp{\NP+1-2*\sheetk}}%
+  \advance\sheetk by 1 }
+\makeatother
+\typeout{BOOKLET: \NREAL\space pages in \songs, padded to \the\NP, order: \pagelist}
+
+\begin{document}
+\includepdf[pages={\pagelist}, nup=2x1,
+  picturecommand*={\put(0,0){\hspace*{\coverx}\raisebox{\covery}[0pt][0pt]{%
+     \parbox[b][\paperheight][c]{\paperwidth}{\centering
+       \includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio]{\cover}}}}}
+  ]{\songs}
+\end{document}

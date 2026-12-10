@@ -1,0 +1,91 @@
+% (No document class line here on purpose: latexmkrc supplies it, so Overleaf
+%  only ever treats booklet.tex as a compilable root document.)
+\usepackage[utf8]{inputenc}
+
+% Booklet imposition is done by booklet.tex using pdfpages.
+\usepackage{afterpage}
+\usepackage{pdfpages}
+\usepackage{comment}
+\usepackage{censor}
+
+% Page geometry.
+% Each *logical* page is exactly half of the printed sheet:
+%   sheet = 276.86mm x 391.57mm  ->  logical page = 138.43mm x 391.57mm
+% The text block (390pt wide, 13in tall, starting 92.15pt from the top)
+% reproduces the layout the old booklet setup produced.
+\usepackage[paperwidth=138.43mm, paperheight=391.57mm,
+            textwidth=390pt, textheight=13in,
+            top=92.15pt, hcentering, nohead, nofoot]{geometry}
+
+\usepackage{amsmath, amsfonts}
+\usepackage{ifthen}
+\usepackage{graphicx}
+\usepackage{changepage}
+\usepackage[document]{ragged2e}
+
+% Poistaa sivunumeroinnin
+\pagenumbering{gobble}
+
+% Uusi komento laulujen otsikoille ja numeroinnille
+\newcommand{\song}[2]{
+    \section{#1}
+    \ifblank{#2}{}{\vspace{-1mm}\textit{\large #2}\\\vspace{4mm}}
+}
+
+% Uusi komento tyhjälle sivulle
+\newcommand\blankpage{%
+    \null
+    \thispagestyle{empty}%
+    \addtocounter{page}{-1}%
+    \newpage}
+
+%%%%
+\title{\Huge{Läsypohja}}
+\date{10.12.26}
+\author{Lauri Uosukainen}
+%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+% Sivu 1 = kansi. The cover is drawn over the whole sheet by booklet.tex,
+% so logical page 1 is only an empty placeholder here.
+\null\thispagestyle{empty}
+
+\newpage
+% Ohjelma
+\input{ohjelma.tex}
+
+\newpage
+\centering
+
+% ---------------------------------------------------------------------
+% Input songs in order they appaer
+% ---------------------------------------------------------------------
+
+\input{rasputin/3063_hyvat_ystavat}
+
+\input{rasputin/71_krokotiili_genan_syntymapaivalaulu}
+
+\input{ei_raspu/laser}
+
+\input{rasputin/3091_jallutahti}
+
+\input{rasputin/3011_ken_ompi_fuksi}
+
+\input{rasputin/14_ikuisen_teekkarin_laulu}
+
+% ---------------------------------------------------------------------
+
+\newpage
+\text{}
+\newpage
+
+% Sisällysluettelo
+\renewcommand\contentsname{Sisällysluettelo}
+\begin{adjustwidth}{3cm}{0cm}
+    \tableofcontents
+\end{adjustwidth}
+
+\end{document}
